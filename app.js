@@ -532,7 +532,7 @@ Promise.all([use("db"),use("user")]).then(async([d,user])=>{if(!d||!user)return;
  d.collection("players").onSnapshot(sn=>{PL=sn.docs.map(x=>({uid:x.id,...x.data()}));rollWeek();league()},()=>{});
  if(!P)draw();pushMe()}catch{}});
 function quizList(){const L=$("qzList");$("qzPlay").hidden=true;$("qzV").pause();L.hidden=false;
- L.innerHTML=QUIZV.map(([f,n,s],i)=>{const dv=QZD[i]||"3",op=divOpen(dv);return `<button type="button" class="qzc${op?"":" qlock"}" data-q="${i}"${op?"":` aria-disabled="true"`}><img src="quiz/${f}.jpg" alt="" loading="lazy"><div><b>${esc(n)}</b><span>${op?esc(s):"🔒 "+esc(t("qz_lock",{d:t(DIVK[dv])}))}</span><small class="qzd">${esc(t(DIVK[dv]))}</small></div></button>`}).join("");
+ L.innerHTML=QUIZV.map(([f,n,s],i)=>{const dv=QZD[i]||"3",op=divOpen(dv);return `<button type="button" class="qzc${op?"":" qlock"}" data-q="${i}"${op?"":` aria-disabled="true"`}><img src="quiz/${f}.jpg" alt="" loading="lazy"><div><b>${esc(n)}</b><span ${op?'lang="en" dir="ltr"':""}>${op?esc(s):"🔒 "+esc(t("qz_lock",{d:t(DIVK[dv])}))}</span><small class="qzd">${esc(t(DIVK[dv]))}</small></div></button>`}).join("");
  L.onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;if(!divOpen(QZD[+b.dataset.q]||"3")){S.set.div=QZD[+b.dataset.q];save();location.hash="learn";return}const [f,n]=QUIZV[+b.dataset.q];L.hidden=true;$("qzPlay").hidden=false;$("qzT").textContent=n;const v=$("qzV");v.src="quiz/"+f+".mp4";crowdStop?.();v.play().catch(()=>{});scrollTo(0,0)};
  $("qzBack").onclick=quizList}
 
