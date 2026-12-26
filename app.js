@@ -55,7 +55,7 @@ function vStop(){cancelAnimationFrame(vRaf);vNext=null;Object.values(VA).forEach
 function vPlay(sl,done,fail){const [f,st,d]=VOICE[sl],a=VA[f]||(VA[f]=Object.assign(new Audio(`audio/voice/v${f}.mp3`),{preload:"auto"}));vStop();vNext=done;
  const go=()=>{const t0=Math.max(0,st-.04);try{a.currentTime=t0}catch{}if(Math.abs(a.currentTime-t0)>.3){fail&&fail();return}vEnd=st+d+.06;a.play().then(()=>{const tick=()=>{if(a.currentTime>=vEnd||a.ended){a.pause();const n=vNext;vNext=null;n&&n()}else vRaf=requestAnimationFrame(tick)};vRaf=requestAnimationFrame(tick)}).catch(()=>fail&&fail())};
  if(a.error){fail&&fail();return}if(a.readyState>=1)return go();let to=setTimeout(()=>{a.removeEventListener("loadedmetadata",ok);fail&&fail()},9000);const ok=()=>{clearTimeout(to);go()};a.addEventListener("loadedmetadata",ok,{once:true});a.addEventListener("error",()=>{clearTimeout(to);a.removeEventListener("loadedmetadata",ok);fail&&fail()},{once:true})}
-function speak(txt,o={}){stopChant();syn?.cancel();vStop();clip?.pause();vStop();const sl=slug(txt);
+function speak(txt,o={}){stopChant();try{for(const k in SFXA)if(!SFXA[k].paused)SFXA[k].volume=.04}catch{}syn?.cancel();vStop();clip?.pause();vStop();const sl=slug(txt);
  if(!o.voice&&VOICE[sl]){vPlay(sl,null,()=>vRetry(sl,txt,o));return}
  const pick=x=>AUDS[S.set.voice].has(x)?S.set.voice:AUDS.m.has(x)?"m":AUDS.f.has(x)?"f":null,vs=pick(sl);
  if(!o.voice&&vs){clip=new Audio(`audio/${vs}/${sl}.mp3`);clip.play().catch(()=>tts(txt,o));return}
@@ -296,8 +296,8 @@ addEventListener("keydown",e=>{if($("play").hidden)return;if(e.key==="Escape")cl
 
 // ---------- right / wrong sounds ----------
 // right / wrong answer sounds (the old beeps stay as a fallback if a file can't play)
-const SFXA={};function sfxBeep(ok){try{actx=actx||new AudioContext();actx.resume?.();const t0=actx.currentTime;(ok?[[660,0],[990,.11]]:[[220,0],[165,.14]]).forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?"triangle":"square";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(ok?.28:.09,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+(ok?.2:.28));o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.32)})}catch{}}
-function sfx(ok){const src=ok?SFX_RIGHT:SFX_WRONG;try{let a=SFXA[src];if(!a){a=SFXA[src]=new Audio(src);a.preload="auto"}a.pause();a.currentTime=0;a.volume=ok?1:.55;const p=a.play();p&&p.catch(()=>sfxBeep(ok))}catch{sfxBeep(ok)}}
+const SFXA={};function sfxBeep(ok){try{actx=actx||new AudioContext();actx.resume?.();const t0=actx.currentTime;(ok?[[660,0],[990,.11]]:[[220,0],[165,.14]]).forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?"triangle":"square";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(ok?.06:.025,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+(ok?.2:.28));o.connect(g).connect(actx.destination);o.start(t0+d);o.stop(t0+d+.32)})}catch{}}
+function sfx(ok){const src=ok?SFX_RIGHT:SFX_WRONG;try{let a=SFXA[src];if(!a){a=SFXA[src]=new Audio(src);a.preload="auto"}a.pause();a.currentTime=0;a.volume=ok?.14:.1;const p=a.play();p&&p.catch(()=>sfxBeep(ok))}catch{sfxBeep(ok)}}
 setTimeout(()=>{[SFX_RIGHT,SFX_WRONG].forEach(s=>{if(!SFXA[s]){SFXA[s]=new Audio(s);SFXA[s].preload="auto"}})},1500);
 // ---------- build the formation ----------
 const LANES=[[12,34],[34,52.5],[52.5,72],[72,99]];
