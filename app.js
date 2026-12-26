@@ -1,5 +1,8 @@
 {
 // ---------- basics ----------
+// Live conversation and the league need Claude (they only work inside claude.ai). Hide them on the public website.
+function onCl(){return !!(window.claude&&window.claude.use)}
+if(!onCl())document.documentElement.classList.add("noclaude");
 const L={fr:2,es:3,pt:4,ar:5},LN={fr:"French",es:"Spanish",pt:"Portuguese",ar:"Arabic",en:"English"},GAP=[0,1,3,7,16,35];
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,0)+"-"+String(d.getDate()).padStart(2,0)};
@@ -386,7 +389,7 @@ function talk(){talkUi=S.set.ui;const u=U[C.u];$("scenes").innerHTML=U.map((x,i)
  $("scT").textContent="Talk to "+u.who;$("scT").lang="en";$("scP").textContent=u.sit;$("log").textContent="";$("opts").textContent="";
  const demo=talkMode==="demo";$("mD").className=demo?"go":"line";$("mW").className=!demo&&!C.live?"go":"line";$("mL").className=C.live?"go":"line";$("mL").disabled=!sample||minor();
  $("say").hidden=!C.live;$("report").hidden=!C.live;$("mic").hidden=!dict;$("again").hidden=demo;
- $("talkNote").textContent=demo?"":minor()?t("minor_note"):C.live?t("ai_note"):sample?"":t("live_off");
+ $("talkNote").textContent=demo||!onCl()?"":minor()?t("minor_note"):C.live?t("ai_note"):sample||!onCl()?"":t("live_off");
  if(demo)return demoRender();
  if(C.live){add("m",u.sc[0][0]);C.raw.forEach(m=>{if(m.role==="user")add("m me",m.content);else reply(m.content,add("m",""))});$("report").disabled=C.raw.length<4}
  else{for(let i=0;i<C.step;i++){add("m",u.sc[i][0]);add("m me",u.sc[i][1][0])}ask()}}
@@ -457,7 +460,7 @@ function draw(){applyI18n();langbar();crowdRender();window.gameLang?.();home();l
  bookFilter();phrases();league()}
 for(const [k,i] of SETS)$(i).onchange=e=>{S.set[k]=e.target.value;save();draw()};
 const V=["learn","review","game","league","crowd","progress","phrases","sayit"];
-function route(){let v=location.hash.slice(1);let jump=null;if(v==="talk"){jump="talkB";S.set.div="1";learn()}if(v==="words"||v==="pitch")v="learn";if(!V.includes(v))v="learn";V.forEach(i=>$(i).hidden=i!==v);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+(v==="phrases"||v==="sayit"?"learn":v)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(v==="progress")insights();if(v!=="crowd")crowdStop();if(v==="sayit")sayInit();if(v==="game")quizList();else{const qv=$("qzV");if(qv)qv.pause()}jump&&!$(jump).offsetParent?scrollTo(0,0):jump?$(jump).scrollIntoView():scrollTo(0,0)}
+function route(){let v=location.hash.slice(1);let jump=null;if(v==="talk"){jump="talkB";S.set.div="1";learn()}if(v==="words"||v==="pitch")v="learn";if(!V.includes(v)||(v==="league"&&!onCl()))v="learn";V.forEach(i=>$(i).hidden=i!==v);document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+(v==="phrases"||v==="sayit"?"learn":v)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(v==="progress")insights();if(v!=="crowd")crowdStop();if(v==="sayit")sayInit();if(v==="game")quizList();else{const qv=$("qzV");if(qv)qv.pause()}jump&&!$(jump).offsetParent?scrollTo(0,0):jump?$(jump).scrollIntoView():scrollTo(0,0)}
 addEventListener("hashchange",route);
 
 // ---------- league and squads (shared database) ----------
