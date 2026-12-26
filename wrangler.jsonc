@@ -1,0 +1,13 @@
+{
+  // Cloudflare settings: serve this folder as a static website on footballwordkit.com
+  "name": "football-word-kit",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "single-page-application"
+  },
+  "routes": [
+    { "pattern": "footballwordkit.com", "custom_domain": true },
+    { "pattern": "www.footballwordkit.com", "custom_domain": true }
+  ]
+}
