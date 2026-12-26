@@ -76,7 +76,7 @@ let wh;const whistle=()=>{try{wh=wh||new Audio("whistle.mp3");wh.currentTime=0;w
 let actx,noise;
 function crowd(on){try{if(!on){noise?.stop();noise=null;return}if(noise)return;actx=actx||new AudioContext();actx.resume?.();
  const b=actx.createBuffer(1,actx.sampleRate*3,actx.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2*(.8+.2*Math.sin(i/9000))}
- const s=actx.createBufferSource();s.buffer=b;s.loop=true;const f=actx.createBiquadFilter();f.type="lowpass";f.frequency.value=1100;const g=actx.createGain();g.gain.value=.22;s.connect(f).connect(g).connect(actx.destination);s.start();noise=s}catch{}}
+ const s=actx.createBufferSource();s.buffer=b;s.loop=true;const f=actx.createBiquadFilter();f.type="lowpass";f.frequency.value=1100;const g=actx.createGain();g.gain.value=.12;s.connect(f).connect(g).connect(actx.destination);s.start();noise=s}catch{}}
 const voiceName=v=>{try{return new Intl.DisplayNames([S.set.ui],{type:"language"}).of(v.lang.replace("_","-"))}catch{return v.lang}};
 
 // ---------- dictation ----------
@@ -250,7 +250,7 @@ function show(){stopChant();$("play").hidden=false;document.body.style.overflow=
   st.querySelector(".ans").onclick=e=>{const b=e.target.closest("[data-a]");if(!b||pendingOk!==null)return;const ok=b.dataset.a==="0";st.querySelector('[data-a="0"]').className="r";if(!ok)b.className="x";st.querySelectorAll("[data-a]").forEach(n=>n.disabled=!/^[rx]$/.test(n.className));const full=x[0].replace("___",x[1][0]);speak(full);mark(ok,full)};return}
  const im=c.w?MEDIA(x[0]):"";if(k==="photo"&&!im)k="pick";if(isForm(c)&&(k==="pick"||k==="rev"))k="photo";if(isForm(c)&&k==="build")k="form";
  if(k==="form")return buildForm(c,st);
- if(k==="card"){st.innerHTML=`${im}<p class="s">${t(c.w?"new_word":"new_phrase")}</p><div class="phrase" lang="en">${esc(x[0])}</div><p class="tr">${tr(x)}</p>${c.w?`<p class="def" lang="en">${esc(x[6])}</p><p class="s" lang="en">${esc(x[1])}</p>`:`<p lang="en">${esc(x[1])}</p><div class="hook" lang="en">${esc(x[6])}</div>`}<div class="row">${lis(x[0])}${lis(x[1],t("hear_ex"))}</div>`;$("cont").disabled=false;speak(x[0]);$("cont").focus();return}
+ if(k==="card"){st.innerHTML=`${im}<p class="s">${t(c.w?"new_word":"new_phrase")}</p><div class="phrase" lang="en">${esc(x[0])}</div><p class="tr">${tr(x)}</p>${c.w?`<p class="def" lang="en">${esc(x[6])}</p><p class="exl"><span>${esc(t("ex_l"))}</span> <span lang="en">${esc(x[1])}</span></p>`:`<p lang="en">${esc(x[1])}</p><div class="hook" lang="en">${esc(x[6])}</div>`}<div class="row">${lis(x[0])}${lis(x[1],t("hear_ex"))}</div>`;$("cont").disabled=false;speak(x[0]);$("cont").focus();return}
  if(k==="fast"){const o=shuf([c,...shuf(all.filter(i=>i.u===c.u&&i.id!==id)).slice(0,3)]),vs=voices.length?voices:[null],v=vs[Math.random()*vs.length|0];P.v=v?.name;
   const play=()=>{crowd(true);speak(x[1],{voice:v||undefined,rate:1.15})};
   st.innerHTML=`<div><button type="button" class="line" id="again2">${t("play_again")}</button></div><div class="ans" lang="en">${o.map(i=>`<button data-a="${i.id}">${esc(i.x[1])}</button>`).join("")}</div>`;play();$("again2").onclick=play;
@@ -260,7 +260,7 @@ function show(){stopChant();$("play").hidden=false;document.body.style.overflow=
   if(k==="hear")speak(x[0]);
   st.querySelector(".ans").onclick=e=>{const b=e.target.closest("[data-a]");if(!b||pendingOk!==null)return;const ok=b.dataset.a===id;st.querySelector(`[data-a="${id}"]`).className="r";if(!ok)b.className="x";st.querySelectorAll("[data-a]").forEach(n=>n.disabled=!/^[rx]$/.test(n.className));if(k!=="hear")speak(x[0]);mark(ok,x[0]+" = "+T(x))}}
  if(k==="build"){const w=x[1].split(" ");let bag=shuf(w.map((v,i)=>({v,i}))),out=[];
-  st.innerHTML=`<p class="tr">${tr(x)}</p><div class="tiles slot" lang="en" dir="ltr"></div><div class="tiles" lang="en" dir="ltr"></div><div class="row"><button class="go" id="chk">${t("check")}</button>${lis(x[1])}</div>`;
+  st.innerHTML=`<p class="s">${esc(t(c.w?"build_w":"build_p"))}</p><div class="phrase" lang="en" style="font-size:1.25em">${esc(x[0])}</div><p class="tr">${tr(x)}</p><div class="tiles slot" lang="en" dir="ltr"></div><div class="tiles" lang="en" dir="ltr"></div><div class="row"><button class="go" id="chk">${t("check")}</button>${lis(x[1])}</div>`;
   const [A,B]=st.querySelectorAll(".tiles"),dr=()=>{for(const [el,l] of [[A,out],[B,bag]])el.innerHTML=l.map(o=>`<button data-i="${o.i}">${esc(o.v)}</button>`).join("");$("chk").disabled=bag.length>0||pendingOk!==null};
   const mv=(f,to)=>e=>{const b=e.target.closest("[data-i]");if(!b||pendingOk!==null)return;const j=f().findIndex(o=>o.i==b.dataset.i);to().push(f().splice(j,1)[0]);dr()};
   A.onclick=mv(()=>out,()=>bag);B.onclick=mv(()=>bag,()=>out);dr();
@@ -366,7 +366,7 @@ $("cgrid").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const i
 // ---------- onboarding ----------
 function onboard(step=0){const o=$("ob"),b=$("obBody");o.hidden=false;
  if(step===0){b.innerHTML=`<div style="width:46px">${document.querySelector(".brand .mark")?.outerHTML||""}</div><p class="obslogan" lang="en">Do You Speak Football?</p><h1>${esc(t("ob_h"))}</h1><p>${esc(t("ob_lang"))}</p><div class="ans">${[["fr","Français"],["es","Español"],["pt","Português"],["ar","العربية"],["en","English"]].map(([v,n])=>`<button data-l="${v}" dir="auto">${n}</button>`).join("")}</div>`;
-  b.querySelector(".ans").onclick=e=>{const x=e.target.closest("[data-l]");if(!x)return;S.set.ui=x.dataset.l;if(x.dataset.l!=="en")S.set.lang=x.dataset.l;applyI18n();save();onboard(1)};return}
+  b.querySelector(".ans").onclick=e=>{const x=e.target.closest("[data-l]");if(!x)return;S.set.ui=x.dataset.l;if(x.dataset.l!=="en")S.set.lang=x.dataset.l;applyI18n();save();onboard(2)};return}
  if(step===1){b.innerHTML=`<h1>${esc(t("ob_age"))}</h1><div class="ans"><button data-a="u18">${esc(t("u18"))}</button><button data-a="adult">${esc(t("adult"))}</button></div>`;
   b.querySelector(".ans").onclick=e=>{const x=e.target.closest("[data-a]");if(!x)return;S.set.age=x.dataset.a;save();onboard(2)};return}
  b.innerHTML=`<h1>${esc(t("ob_path_h"))}</h1><p>${esc(t("ob_path_p"))}</p><div class="row"><button class="go" id="obGo">${esc(t("ob_go2"))}</button></div>`;
@@ -436,7 +436,7 @@ $("report").onclick=async()=>{if(ctl)return;const b=$("report"),room=C;b.disable
 function learn(){const d=S.set.div||"3",ul=unlocked();
  $("divs").innerHTML=["3","2","1"].map((v,j)=>{const gs=G.map((g,a)=>a).filter(a=>(a>=NU&&G[a].d===v)||(v==="1"&&a<NU)),k=gs.reduce((n,a)=>n+known(a),0),n=gs.reduce((n,a)=>n+size(a),0);return `<button data-d="${v}" aria-pressed="${v===d}">${t(DIVK[v])}${S.done?.[v]?" ✓":divOpen(v)?"":" 🔒"}<span>${t(["starter","inter","adv"][j])} · ${!divOpen(v)?t("ex_locked"):v==="1"&&!ul?t("premium"):t("of",{k,n})}</span><i class="mt"><b style="width:${n?k/n*100:0}%"></b></i></button>`}).join("");
  $("d3").hidden=d!=="3";$("coachBest").textContent=S.coachBest!=null?t("coach_best",{n:S.coachBest}):t("coach_new");$("coachBest").style.color="#d5eadb";$("tacBest").textContent=S.tacBest!=null?t("tac_best",{n:Math.min(6,S.tacBest)}):t("tac_new");$("tacBest").style.color="#d5eadb";$("luBest").textContent=S.luBest!=null?t("lu_best",{n:S.luBest}):t("lu_new");$("luBest").style.color="#d5eadb";$("spkC").hidden=!dict;$("spkBest").textContent=S.spkBest!=null?t("spk_best",{n:S.spkBest}):t("coach_new");$("hideW").checked=!!S.set.hideW;
- const dl=!divOpen(d),lk=dl||(d==="1"&&!ul);$("d3").hidden=d!=="3";$("lock").hidden=!lk;$("wordsB").hidden=lk;$("sitB").hidden=d!=="1"||lk;const ch=$("commB").hidden;$("commB").hidden=d!=="2"||lk;examPanel(d,lk);if(d==="2"&&(ch||talkUi!==S.set.ui))mRender();if(d!=="2"&&mPlaying)mStop(false);$("d1x").hidden=d!=="1"||lk;if(d==="1"&&!lk&&(!$("log").children.length||talkUi!==S.set.ui))talk();
+ const dl=!divOpen(d),lk=dl||(d==="1"&&!ul);$("d3").hidden=d!=="3";$("lock").hidden=!lk;$("wordsB").hidden=lk;$("sitB").hidden=d!=="1"||lk;const ch=$("commB").hidden;$("commB").hidden=true;examPanel(d,lk);if(d==="2"&&(ch||talkUi!==S.set.ui))mRender();if(d!=="2"&&mPlaying)mStop(false);$("d1x").hidden=d!=="1"||lk;if(d==="1"&&!lk&&(!$("log").children.length||talkUi!==S.set.ui))talk();
  if(dl){$("lock").innerHTML=lockDiv(d)}else if(lk){const k=reqDone(),n=REQ().length;$("lock").innerHTML=`<div class="lockc"><svg viewBox="0 0 80 90" aria-hidden="true"><path d="M20 40V28a20 20 0 0 1 40 0v12" fill="none" stroke="currentColor" stroke-width="8"/><rect x="8" y="38" width="64" height="48" rx="8" fill="#ffd23f"/><circle cx="40" cy="58" r="6" fill="#221b00"/><rect x="37" y="60" width="6" height="14" rx="2" fill="#221b00"/></svg><div><span class="tag">${t("premium")}</span><h2>${t("lock_h")}</h2><p>${finished32()?t("lock_paid"):t("lock_p",{k,n})}</p><div class="meter"><i style="width:${k/n*100}%"></i></div></div></div>`}
  $("groups").innerHTML=G.map((g,a)=>[g,a]).filter(([g,a])=>a>=NU&&g.d===d).map(([g,a])=>{const k=known(a),n=size(a),cov=g.it.map(x=>IMG(x[0])).find(Boolean);return `<button class="grp" data-u="${a}">${cov||`<span class="ph0" lang="en">${g.it.slice(0,3).map(x=>esc(x[0])).join(", ")}…</span>`}<div><b lang="en">${esc(g.n)}</b><span class="s">${k===n?t("learned_again"):k?t("of",{k,n}):t("n_words",{n})}</span><span class="meter"><i style="width:${k/n*100}%"></i></span></div></button>`}).join("");
  $("gram").innerHTML=GR.map(g=>`<button data-g="${g.k}" class="${S.gram[g.k]!=null?"done":""}"><b lang="en">${esc(g.n)}</b><span lang="en">${esc(g.g)}</span><i>${S.gram[g.k]!=null?t("gram_best",{n:S.gram[g.k]}):t("gram_new")}</i></button>`).join("")}
@@ -509,8 +509,8 @@ async function insights(){if(!db||!uid)return;try{const s=await db.collection("u
 let chantA=null,chantDone=false;
 function stopChant(){if(!chantA)return;const a=chantA;chantA=null;chantDone=true;const f=setInterval(()=>{a.volume=Math.max(0,a.volume-.07);if(a.volume<=0){clearInterval(f);a.pause()}},60)}
 if(OPEN_SOUND){const go=()=>{if(chantDone||chantA)return;try{if(sessionStorage.getItem("fwk-chant"))return;sessionStorage.setItem("fwk-chant","1")}catch{}
-  const crowd=()=>{if(chantDone)return;chantA=new Audio(encodeURI(OPEN_SOUND));chantA.loop=true;chantA.volume=.6;chantA.play().catch(()=>{chantA=null})};
-  if(typeof INTRO_SOUND==="string"&&INTRO_SOUND){chantA=new Audio(INTRO_SOUND);chantA.volume=.6;chantA.onended=()=>{chantA=null;crowd()};chantA.play().catch(()=>{chantA=null;crowd()})}else crowd()};
+  const crowd=()=>{if(chantDone)return;chantA=new Audio(encodeURI(OPEN_SOUND));chantA.loop=true;chantA.volume=.4;chantA.play().catch(()=>{chantA=null})};
+  if(typeof INTRO_SOUND==="string"&&INTRO_SOUND){chantA=new Audio(INTRO_SOUND);chantA.volume=.45;chantA.onended=()=>{chantA=null;crowd()};chantA.play().catch(()=>{chantA=null;crowd()})}else crowd()};
  addEventListener("pointerdown",go,{once:true,capture:true});
  addEventListener("hashchange",stopChant);addEventListener("scroll",()=>{if(chantA&&scrollY>420)stopChant()},{passive:true})}
 // ---------- bridge for the game ----------
